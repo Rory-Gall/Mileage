@@ -29,8 +29,31 @@
 }}
 @media (prefers-color-scheme:dark){.logo .navy{fill:#ffffff}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);-webkit-text-size-adjust:100%}
-main{max-width:420px;margin:0 auto;padding:22px 18px 40px}
+html{height:100%}
+/* the pages fill the screen above a strip that holds the two dots - the dots get their own strip so
+   they can never sit on top of a button (review, 2026-11-18: on a short phone they covered Start trip) */
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);-webkit-text-size-adjust:100%;
+  display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+body.tripopen{background:var(--warn-bg)}
+body.tripstale{background:var(--bad-bg)}
+/* Build 11 (2026-11-18): two pages side by side, swipe between them like the Field Sheet.
+   Page 1 is only the trip. Page 2 (Office) holds everything else. */
+.pager{display:flex;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}
+main{max-width:420px;margin:0 auto;padding:22px 18px 28px}
+.dots{flex:0 0 auto;display:flex;justify-content:center;gap:6px;
+  padding:2px 0 calc(4px + env(safe-area-inset-bottom))}
+.dots button{position:relative;width:36px;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.dots button::before{content:"";position:absolute;left:13px;top:11px;width:10px;height:10px;border-radius:50%;
+  border:1.5px solid var(--ink-2)}
+.dots button.on::before{background:var(--ink-2)}
+.dots button.busy::before{border-color:var(--warn-ink);background:var(--warn-ink)}
+.dots button.attn::before{border-color:var(--bad-ink);background:var(--bad-ink)}
+#tripPill{font:650 12px var(--sans);padding:3px 9px;border-radius:999px;white-space:nowrap;border:0;cursor:pointer;
+  background:var(--warn-bg);color:var(--warn-ink)}
+#tripPill.bad{background:var(--bad-bg);color:var(--bad-ink)}
 .top{display:flex;align-items:center;gap:12px}
 .top .logo{flex:0 0 auto}
 .top .t{flex:1 1 auto;min-width:0}
@@ -77,17 +100,39 @@ input.picked{border-color:var(--accent);font-weight:650}
 .shot img{width:84px;height:63px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
 .shot .meta{font-size:12px;color:var(--ink-2)}
 .shot .btn{font:inherit;font-size:12px;color:var(--bad-ink);background:none;border:0;text-decoration:underline;padding:0;cursor:pointer}
-/* the open trip */
-.card.live{margin-top:18px;padding:14px;border-radius:8px;background:var(--paper);border:2px solid var(--accent)}
-.card.live h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
-.card.live h2 .n{display:none}
-.card.live .stack{display:flex;gap:16px;margin-top:10px}
-.card.live .stack .btn{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;text-decoration:underline;padding:0;cursor:pointer}
-.card.live .stack .btn.danger{color:var(--bad-ink)}
-.dist{display:flex;align-items:baseline;gap:6px;justify-content:center;margin-top:10px;padding:10px;border-radius:8px;background:var(--bg)}
-.dist .v{font:700 32px/1 var(--mono)} .dist .u{color:var(--ink-2);font-size:14px}
-.dist.bad{background:var(--bad-bg)} .dist.bad .v{color:var(--bad-ink)}
-#noStart.card{margin-top:10px}
+/* the open trip (build 11): the whole Trip page changes colour and shows only the end reading.
+   Rory: "I kind of need something to really indicate to me that the trip is open". */
+#pgTrip.open{background:var(--warn-bg);color:var(--warn-ink)}
+#pgTrip.open.stale{background:var(--bad-bg);color:var(--bad-ink)}
+#pgTrip.open #installBanner{display:none !important}
+/* The header loses its logo and title while a trip is open, but NOT the pill: a sync or sign-in
+   problem must show on this screen too (review, 2026-11-18). */
+#pgTrip.open .top .logo,#pgTrip.open .top .t{display:none}
+#pgTrip.open .top{justify-content:flex-end}
+/* Red warnings (nothing can be saved, trips not reaching the office) stay ABOVE "Trip open";
+   the softer ones sit under it. Both on white, so they stand out from the coloured page. */
+#pgTrip.open main{display:flex;flex-direction:column}
+#pgTrip.open #banners{display:contents}
+#pgTrip.open .top{order:0}
+#pgTrip.open .banner.bad{order:1;background:var(--paper);color:var(--bad-ink);border:2px solid var(--bad-ink)}
+#pgTrip.open #openCard{order:2}
+#pgTrip.open .banner{order:3;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+#openCard{margin-top:10px}
+#openCard h2{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 12px}
+#openHead .who{font-size:19px;font-weight:700;line-height:1.3}
+#openHead .from,#openHead .since{font-size:15px;margin-top:3px}
+#openCard label{color:inherit;font-size:14px;margin-top:28px}
+#endKm{font:30px var(--mono);padding:14px 12px;border:2px solid currentColor;border-radius:10px}
+.dist{display:flex;align-items:baseline;gap:8px;justify-content:center;margin-top:14px;padding:8px;border-radius:8px}
+.dist .v{font:700 40px/1 var(--mono)} .dist .u{font-size:16px}
+.dist.bad{background:var(--paper)} .dist.bad .v,.dist.bad .u{color:var(--bad-ink)}
+#oDistHint{color:inherit;font-size:14px;text-align:center}
+#oDistHint:empty{display:none}
+#openCard .go{margin-top:16px;padding:17px;font-size:19px}
+#openCard .lockbtn{display:block;width:100%;margin-top:12px;padding:11px;font:600 15px var(--sans);color:inherit;
+  background:transparent;border:1.5px solid currentColor;border-radius:8px;cursor:pointer}
+#openCard .stack{display:flex;gap:22px;justify-content:center;margin-top:20px}
+#openCard .stack .btn{font:inherit;font-size:14px;color:inherit;background:none;border:0;text-decoration:underline;padding:4px;cursor:pointer}
 /* waiting + sent */
 .list{margin-top:22px}
 .list h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0 0 4px}
@@ -115,7 +160,7 @@ input.picked{border-color:var(--accent);font-weight:650}
 .foot .btn{font:inherit;color:var(--accent);background:none;border:0;text-decoration:underline;padding:0;cursor:pointer}
 .foot .go{margin-top:8px;font-size:15px;padding:11px}
 .hidden{display:none !important}
-#updatePill{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;padding:11px 18px;
+#updatePill{position:fixed;left:50%;bottom:calc(54px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;padding:11px 18px;
   font:650 15px var(--sans);color:var(--accent-ink);background:var(--accent);border:0;border-radius:999px;cursor:pointer;
   box-shadow:0 4px 16px rgba(0,0,0,.25)}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:16px;
@@ -133,12 +178,15 @@ dialog label{margin-top:0}
 </style>
 </head>
 <body>
+<div class="pager" id="pager">
+<!-- PAGE 1: only this trip -->
+<section class="page" id="pgTrip" aria-label="Trip">
 <main>
 <header class="top">
 <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 439.44 450" width="45" height="46" role="img" aria-label="Kootenay Environmental Innovations logo"><g><path fill="#f4b518" d="M439.36,358.77v80.21c-42.66-42.64-84.93-84.88-127.21-127.14-15.37,15.46-30.55,30.73-45.96,46.23-31.06-31.18-61.61-61.86-92.29-92.66C115.94,323.47,58.35,381.16,.75,438.85c-.2-.13-.4-.25-.6-.38v-80.06c57.99-58.07,115.77-115.95,173.71-173.97,30.47,30.53,61.01,61.15,91.67,91.87,15.42-15.54,30.59-30.83,45.63-45.99,42.84,42.93,85.24,85.41,128.19,128.45Z"/><path fill="#e61b25" d="M0,253.98v-79.79C58.08,116,115.85,58.12,173.86,0c30.56,30.64,61.12,61.29,91.85,92.1,15.32-15.46,30.49-30.76,45.58-45.99,42.82,42.96,85.23,85.51,128.14,128.57v79.33l-.41,.31c-42.3-42.28-84.6-84.55-127.05-126.97-15.28,15.39-30.48,30.7-45.88,46.22-31.06-31.02-61.7-61.63-92.61-92.5C115.73,138.98,58.16,196.69,.59,254.4c-.2-.14-.39-.28-.59-.42Z"/><path fill="#ec7722" d="M439.38,266.69v79.44c-.15,.09-.29,.18-.44,.27-42.27-42.23-84.54-84.47-126.94-126.83-15.37,15.44-30.56,30.72-45.88,46.11-30.91-31-61.49-61.65-92.06-92.31C116.09,231.46,58.48,289.19,.88,346.92c-.24-.17-.48-.34-.73-.51v-80.52c57.79-57.92,115.53-115.8,173.5-173.89,30.64,30.76,61.19,61.42,91.72,92.07,15.49-15.55,30.69-30.8,45.72-45.9,42.91,42.99,85.35,85.5,128.29,128.51Z"/><path fill="#02374b" class="navy" d="M342.58,383.33c-1.53,9.85-3.06,19.7-4.58,29.55,.15,.11,.3,.22,.45,.33,11.02-10.15,22.03-20.29,32.94-30.34,22.44,22.51,44.81,44.94,66.93,67.12H185.05c42.08-42.17,84.08-84.26,126.41-126.69-4.14,13.2-8.17,26.03-12.34,39.3,9.7-1.94,18.96-3.8,28.87-5.78-14.03,24.89-27.75,49.25-41.48,73.61,.14,.14,.28,.29,.42,.43,18.37-15.94,36.75-31.88,55.12-47.83,.17,.1,.34,.19,.52,.29Z"/><path fill="#02374c" class="navy" d="M204.7,335.23c.02-.11,.04-.22,.01-.06,.13-.09,.04-.03-.05,.03,0,0,.04,.03,.04,.03Z"/><g><path fill="#02374c" class="navy" d="M161.98,416.83c-.12-.14-.24-.29-.36-.43,.38-.79,.73-1.59,1.15-2.37,6.02-11.23,12.05-22.46,18.06-33.7,6.11-11.41,12.21-22.82,18.28-34.24,1.9-3.58,3.69-7.22,5.53-10.83-.53,.25-1.12,.42-1.56,.77-14.47,11.62-28.91,23.26-43.37,34.89-2.25,1.81-4.54,3.58-7.31,5.77,1.4-10.41,2.73-20.2,4.1-30.41-17.18,14.18-34.03,28.1-50.89,42.03-.16-.15-.32-.3-.48-.44,14.25-21.83,28.49-43.66,42.83-65.63,6.89,4.37,13.45,8.52,20.35,12.89,1.74-19.64,3.43-38.79,5.14-58.11C115.7,334.85,58.29,392.37,.97,449.8H172.91c21.74-21.76,43.18-43.23,64.65-64.73-25.16,10.57-50.37,21.16-75.58,31.75Zm-72.92,17.75l-9.12-13.22-1.9,2.39v10.83h-8.05v-34.15h8.05v13.56l10.29-13.56h8.73l-11.76,15.27,13.32,18.88h-9.56Zm33.85-28h-12.73v7.66h11.71v6.1h-11.71v7.95h12.73v6.29h-21.27v-34.15h21.27v6.15Zm21.35-.05h-4.39v21.9h4.39v6.15h-17.27v-6.15h4.34v-21.9h-4.34v-6.1h17.27v6.1Z"/><path fill="#02374c" class="navy" d="M204.66,335.2s-.02,.04-.03,.06c.02-.01,.04-.02,.07-.03l-.04-.03Z"/></g></g></svg>
-<div class="t"><h1>Mileage</h1>
-<p class="sub">Trips go to the office by themselves.</p></div>
-<span id="syncPill">&nbsp;</span>
+<div class="t"><h1>Mileage</h1></div>
+<!-- shows only when the office side needs you; tap it for the Office page -->
+<button type="button" id="tripPill" class="hidden"></button>
 </header>
 <span id="pill"></span>
 
@@ -148,24 +196,21 @@ dialog label{margin-top:0}
 </div>
 <div id="banners"></div>
 
-<!-- the trip in progress: only when there is one -->
-<section id="openCard" class="card live hidden">
-  <h2><span class="n">&#9679;</span> Trip in progress</h2>
+<!-- the trip in progress: when there is one, it is the ONLY thing on this page -->
+<section id="openCard" class="hidden">
+  <h2 id="openTitle">Trip open</h2>
   <div id="openHead"></div>
-  <label for="oNotes">Where you went</label>
-  <textarea id="oNotes" rows="2"></textarea>
-  <label for="endKm">End odometer (km)</label>
-  <input type="text" id="endKm" class="odo" inputmode="decimal" autocomplete="off">
-  <div class="shot hidden" id="endShot"></div>
+  <label for="endKm">End km</label>
+  <input type="text" id="endKm" class="odo" inputmode="decimal" autocomplete="off" enterkeyhint="done">
   <div class="dist" id="oDist"><span class="v">&mdash;</span><span class="u">km</span></div>
   <p class="hint" id="oDistHint"></p>
   <button class="go" id="endBtn" type="button">End trip</button>
+  <button class="lockbtn hidden" id="noticeAskBtn" type="button">Show this on my lock screen</button>
   <div class="stack">
-    <button class="btn" id="editOpenBtn" type="button">Edit trip</button>
-    <button class="btn danger" id="binOpenBtn" type="button">Discard trip</button>
+    <button class="btn" id="editOpenBtn" type="button">Edit</button>
+    <button class="btn" id="binOpenBtn" type="button">Discard</button>
   </div>
 </section>
-<div id="noStart" class="hidden"></div>
 
 <!-- a new trip -->
 <section id="startCard">
@@ -200,6 +245,17 @@ dialog label{margin-top:0}
 
   <button class="go" id="startBtn" type="button">Start trip</button>
 </section>
+</main>
+</section>
+
+<!-- PAGE 2: everything that is not this trip -->
+<section class="page" id="pgOffice" aria-label="Office">
+<main>
+<header class="top">
+<div class="t"><h1>Office</h1>
+<p class="sub">Trips go to the office by themselves.</p></div>
+<span id="syncPill">&nbsp;</span>
+</header>
 
 <section class="list hidden" id="waitBox">
   <h3>Waiting to send</h3>
@@ -217,9 +273,17 @@ dialog label{margin-top:0}
     <button class="btn" id="syncNowBtn" type="button">Sync now</button>
     &middot; <button class="btn" id="signOutBtn" type="button">Sign out</button>
   </div>
+  <div id="noticeRow" style="margin-top:14px"></div>
   <div style="margin-top:10px">Kootenay Environmental Innovations &middot; <span id="buildBadge">build</span></div>
 </footer>
 </main>
+</section>
+</div>
+
+<nav class="dots" id="dots" aria-label="Pages">
+  <button type="button" data-pg="0" class="on" aria-label="Trip page"></button>
+  <button type="button" data-pg="1" aria-label="Office page"></button>
+</nav>
 
 <button id="updatePill" class="hidden" type="button">Updated &mdash; tap to reload</button>
 
@@ -235,7 +299,7 @@ dialog label{margin-top:0}
 <script>
 "use strict";
 /* Build 6. Bump BUILD and sw.js's CACHE together on every release (deploy.ps1 refuses otherwise). */
-var BUILD="10";
+var BUILD="12";
 
 /* ------------------------------------------------------------------ projects
    These are the EXACT project strings from
@@ -260,6 +324,10 @@ var PROJECTS=[
   {p:"SIFCo_Alba (2024-26)",             g:"client"},
   {p:"Tsenbo_SFM (2024-26)",             g:"client"},
   {p:"CoC_GC Install",                   g:"client"},
+  {p:"Fruit V_Level Monitoring (2026-27)", g:"client"},
+  {p:"Big W_SFM (2026-27)",              g:"client"},
+  {p:"LLC_SFM (2027 Program)",           g:"client"},
+  {p:"LLC_GW (2027 Program)",            g:"client"},
   {p:"000_KEI",                          g:"kei"},
   {p:"000_Admin",                        g:"kei"},
   {p:"000_Personal",                     g:"kei"},
@@ -290,7 +358,6 @@ var RECORD=false;             /* build 6 has no sent-file view; kept so shared c
 var S=null;
 var storageOK=true, storageErr="";
 var draft={proj:"", veh:"", photo:null, endPhoto:null};
-var endPhoto=null;
 var dateOpen=false;
 
 /* ================================================================ OFFICE SYNC
@@ -736,8 +803,44 @@ function drawSync(){
   $("syncNowBtn").classList.toggle("hidden",!who);
   $("signOutBtn").classList.toggle("hidden",!who);
   $("syncNowBtn").parentNode.classList.toggle("hidden",!who);
+  /* build 11: the sync pill lives on the Office page. So that a problem can never hide there, the
+     Trip page carries a copy of it whenever the office side needs you (sync broken, or nobody is
+     signed in), and the Office dot turns red (needs you) or amber (trips on their way). */
+  var cls=sp.className, tp=$("tripPill"), needs=HOSTED&&(cls==="bad"||!who);
+  tp.textContent=sp.textContent;
+  tp.className=needs?(cls==="bad"?"bad":""):"hidden";
+  /* red = needs you; amber = trips on their way, or nobody is signed in (review: signed out must show) */
+  officeFlag=!HOSTED?"":((cls==="bad"||NOTICE.err)?"attn":((cls==="dirty"||!who)?"busy":""));
+  drawDots();
 }
 function touch(t){ t.rev=(t.rev||1)+1; }
+
+/* ---------------------------------------------------------------- the two pages (build 11)
+   Rory, 2026-11-18: "two pages like we have with the field app, where we can swipe side to side ...
+   one page that's just this trip, and it's just so clean". Page 0 = Trip, page 1 = Office. */
+var officeFlag="";
+function curPage(){ var p=$("pager"); return (p&&p.clientWidth)?Math.round(p.scrollLeft/p.clientWidth):0; }
+function goPage(i,instant){
+  var p=$("pager"); if(!p) return;
+  var left=i*p.clientWidth;
+  if(!instant&&p.scrollTo) p.scrollTo({left:left,behavior:"smooth"}); else p.scrollLeft=left;
+  drawDots();
+}
+function drawDots(){
+  var host=$("dots"); if(!host) return;
+  var c=curPage(), pg=$("pgTrip");
+  Array.prototype.forEach.call(host.querySelectorAll("button"),function(b){
+    var i=+b.getAttribute("data-pg");
+    b.className=(i===c?"on":"")+((i===1&&officeFlag)?" "+officeFlag:"");
+    if(i===c) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+    if(i===1) b.setAttribute("aria-label","Office page"+(officeFlag==="attn"?" - needs you":
+      (officeFlag==="busy"?" - trips waiting, or not signed in":"")));
+  });
+  /* the strip the dots sit in takes the Trip open colour while that page is showing */
+  var open=!!pg&&pg.classList.contains("open")&&c===0;
+  document.body.className=open?(pg.classList.contains("stale")?"tripstale":"tripopen"):"";
+}
+function toTop(){ var p=$("pgTrip"); if(p) p.scrollTop=0; window.scrollTo(0,0); }
 
 /* ---------------------------------------------------------------- utilities */
 function todayISO(){
@@ -905,15 +1008,6 @@ function drawBanners(){
   }
   var open=S?S.trips.filter(function(t){ return t.end_km===null||t.end_km===undefined; }):[];
   var stale=open.filter(function(t){ return daysAgo(t.date)>=1; });
-  if(stale.length){
-    var names=stale.map(function(t){
-      return dayName(t.date)+" - "+t.project+" ("+t.vehicle+")";
-    }).join("<br>");
-    out.push('<div class="banner bad"><b>'+stale.length+' trip'+(stale.length>1?"s have":" has")+
-      ' no end odometer</b>'+names+'<br><br>An open trip cannot be invoiced - the office refuses to '+
-      'bill a trip of unknown length. Read the odometer, or enter your best estimate and say so in '+
-      'the notes.</div>');
-  }
   if(S&&HOSTED&&!RECORD){
     var waiting=SYNC.pending();
     if(waiting&&!AUTH.signedIn()){
@@ -1160,10 +1254,16 @@ function startTrip(){
   syncStartBtn(); drawSuggestions();
   render();
   SYNC.soon();
-  window.scrollTo(0,0);
+  toTop();
+  if(t.end_km===null) NOTICE.sync(true);   /* build 11: an open trip goes on the lock screen at once */
 }
 
-/* ---------------------------------------------------------------- open trip */
+/* ---------------------------------------------------------------- open trip
+   Build 11 (Rory, 2026-11-18, after a trip sat open overnight: "when a trip is open everything just
+   looks small ... I need something to really indicate to me that the trip is open"). While a trip is
+   open the whole Trip page changes colour and shows ONLY the end reading: no new-trip form, no notes
+   box (notes are under Edit), no lists. A trip open since an earlier day turns it red.
+   openTrip() and every check in endTrip() are build 5's, unchanged. */
 function openTrip(){
   for(var i=0;i<S.trips.length;i++){
     var t=S.trips[i];
@@ -1171,35 +1271,50 @@ function openTrip(){
   }
   return null;
 }
+function openFor(t){   /* "4 h 10 min" since Start trip was tapped */
+  var ms=Date.now()-new Date(t.startedAt||"").getTime();
+  if(!(ms>=0)) return "";
+  var m=Math.floor(ms/60000), h=Math.floor(m/60);
+  return h?(h+" h "+(m%60)+" min"):(m+" min");
+}
+function setTheme(){   /* the phone's status bar takes the page colour, so even the top edge says "open" */
+  var m=document.querySelector('meta[name="theme-color"]'), pg=$("pgTrip");
+  if(!m||!pg) return;
+  var c="#0f4c5c";
+  try{ if(pg.classList.contains("open")) c=getComputedStyle(pg).backgroundColor||c; }catch(e){}
+  m.setAttribute("content",c);
+}
+var openShown="";   /* which trip the End km box currently belongs to */
 function drawOpen(){
-  var t=openTrip();
+  var t=openTrip(), pg=$("pgTrip");
+  /* An end reading typed for one trip must never carry into another (review, 2026-11-18: type an
+     end, Discard, start a new trip - the old number was sitting in the box, one tap from being saved).
+     The box is emptied whenever the open trip changes or goes away. */
+  var now=t?(t.id+"|"+(t.uid||"")):"";
+  if(now!==openShown){ $("endKm").value=""; openShown=now; }
   if(!t){
-    $("openCard").className="card live hidden";
-    $("startCard").className="card";
-    $("noStart").className="hidden";
+    /* Only one trip can be open at a time. That is the forcing function that stops an
+       unclosed trip piling up behind three new ones. */
+    pg.classList.remove("open"); pg.classList.remove("stale");
+    $("openCard").classList.add("hidden");
+    $("startCard").classList.remove("hidden");
+    setTheme(); drawDots();
     return;
   }
-  /* Only one trip can be open at a time. That is the forcing function that stops an
-     unclosed trip piling up behind three new ones. */
-  $("openCard").className="card live";
-  $("startCard").className="card hidden";
-  $("noStart").className="card";
-
-  var started=t.startedAt?t.startedAt.slice(11,16):"";
+  var stale=daysAgo(t.date)>=1;
+  pg.classList.add("open"); pg.classList.toggle("stale",stale);
+  $("openCard").classList.remove("hidden");
+  $("startCard").classList.add("hidden");
+  $("openTitle").textContent=stale?"Trip still open":"Trip open";
+  var started=t.startedAt?t.startedAt.slice(11,16):"", dur=openFor(t);
   $("openHead").innerHTML=
-    '<div style="font-size:17px;font-weight:800">'+esc(t.project)+'</div>'+
-    '<div class="hint" style="margin-top:4px">'+esc(t.vehicle)+
-      (t.driver?' &middot; '+esc(t.driver):'')+' &middot; '+dayName(t.date)+
-      (started?' &middot; started '+started:'')+'</div>'+
-    '<div class="hint" style="margin-top:6px">Start odometer <b>'+fmtKm(t.start_km)+' km</b>'+
-      '</div>';
-
-  $("oNotes").value=t.notes||"";
-  var ep=getPhoto(t.id,"end");
-  endPhoto=ep;
-  showShot($("endShot"),ep,"End odometer",function(){
-    endPhoto=null; dropPhoto(t.id,"end"); showShot($("endShot"),null);
-  });
+    '<div class="who">'+esc(t.vehicle)+' &middot; '+esc(t.project)+'</div>'+
+    (t.notes?'<div class="from">'+esc(t.notes)+'</div>':'')+
+    '<div class="from">From <b>'+fmtKm(t.start_km)+' km</b></div>'+
+    '<div class="since">'+(stale
+      ?'Open since <b>'+esc(dayName(t.date))+'</b> &mdash; the office can&rsquo;t bill it until it has an end reading.'
+      :'Open '+esc(dur||"just now")+(started?' &middot; started '+esc(started):''))+'</div>';
+  setTheme(); drawDots();
   drawOpenDist();
 }
 function drawOpenDist(){
@@ -1207,23 +1322,20 @@ function drawOpenDist(){
   var v=num($("endKm").value);
   var box=$("oDist"), hint=$("oDistHint");
   if(v===null||isNaN(v)){
-    box.className="dist"; box.querySelector(".v").innerHTML="&mdash;";
-    hint.textContent="Read the odometer when you park.";
+    box.className="dist hidden"; box.querySelector(".v").innerHTML="&mdash;";
+    hint.textContent="";
     return;
   }
   var d=v-t.start_km;
   if(d<0){
     box.className="dist bad"; box.querySelector(".v").textContent=fmtKm(d);
-    hint.textContent="The end reading is lower than the start ("+fmtKm(t.start_km)+
-      " km). A trip cannot run the odometer backwards - check which reading is which.";
+    hint.textContent="Lower than the start ("+fmtKm(t.start_km)+" km). An odometer can't run backwards - check the reading.";
   }else if(d===0){
     box.className="dist bad"; box.querySelector(".v").textContent="0";
-    hint.textContent="Start and end are identical, so the trip is 0 km. The office refuses a "+
-      "0 km trip - enter the real end-of-trip reading.";
+    hint.textContent="Same as the start, so the trip is 0 km. Enter the real end reading.";
   }else{
-    box.className="dist"; box.querySelector(".v").textContent=fmtKm(d);
-    hint.textContent=(d>2000?"That is an unusually long single trip - check the readings.":
-      "From "+fmtKm(t.start_km)+" km to "+fmtKm(v)+" km.");
+    box.className=d>2000?"dist bad":"dist"; box.querySelector(".v").textContent=fmtKm(d);
+    hint.textContent=d>2000?"That is an unusually long single trip - check the reading.":"";
   }
 }
 function endTrip(){
@@ -1245,18 +1357,151 @@ function endTrip(){
   if(v-t.start_km>2000&&!confirm(fmtKm(v-t.start_km)+" km in a single trip is unusually long.\n\n"+
       "Save it anyway?")) return;
 
-  t.notes=$("oNotes").value.trim();
   t.end_km=v;
   t.endedAt=nowISO();
-  if(endPhoto){ t.hasEndPhoto=putPhoto(t.id,"end",endPhoto); }
-  endPhoto=null;
   touch(t);
   $("endKm").value="";
-  showShot($("endShot"),null);
   save(true);
-  render();
+  render();          /* render() takes the lock-screen notice down - the trip is no longer open */
   SYNC.soon();
-  window.scrollTo(0,0);
+  toTop();
+}
+
+/* ---------------------------------------------------------------- lock-screen notice (build 11)
+   A notice goes up the moment a trip is started and comes down when it is ended, so the phone itself
+   says "trip open" while the app is closed. Rory chose this over repeat pings (which need a server).
+   One "allow notifications" tap per phone. Rules:
+     - raised only when a trip is STARTED, when the app is left with a trip open, or when it is
+       switched on - never just because the screen redrew, so opening the app never buzzes;
+     - taken down whenever there is no open trip, or it is switched off;
+     - a failure is never silent: it is written on the Office page and the Office dot turns red.
+   Everything touches the phone through NOTICE.api, so the test page can swap in a fake phone. */
+var NOTICE=(function(){
+  var TAG="kei-mileage-open", me={TAG:TAG, err:""}, lastSig=null;
+  me.api={
+    supported:function(){
+      return HOSTED&&("Notification" in window)&&("serviceWorker" in navigator)&&
+        !!(window.ServiceWorkerRegistration&&ServiceWorkerRegistration.prototype.getNotifications&&
+           ServiceWorkerRegistration.prototype.showNotification);
+    },
+    permission:function(){ return Notification.permission; },
+    ask:function(){
+      return new Promise(function(res,rej){
+        try{ var p=Notification.requestPermission(function(r){ res(r); }); if(p&&p.then) p.then(res,rej); }
+        catch(e){ rej(e); }
+      });
+    },
+    reg:function(){
+      /* .ready never settles if the worker failed to register - say so instead of hanging */
+      return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,rej){
+        setTimeout(function(){ rej(new Error("the app's background worker is not running")); },6000); })]);
+    },
+    current:function(){ return me.api.reg().then(function(r){ return r.getNotifications({tag:TAG}); }); },
+    show:function(title,opts){ return me.api.reg().then(function(r){ return r.showNotification(title,opts); }); }
+  };
+  /* "unsupported" | "off" | "ask" | "blocked" | "on" */
+  me.state=function(){
+    if(!me.api.supported()) return "unsupported";
+    if(S&&S.noticeOff) return "off";
+    var p=me.api.permission();
+    return p==="granted"?"on":(p==="denied"?"blocked":"ask");
+  };
+  function keyOf(t){ return [t.id,t.uid||"",t.vehicle,t.project,t.start_km].join("|"); }
+  function setErr(msg){
+    if(me.err===msg) return;
+    me.err=msg; drawNotice(); drawSync();
+  }
+  /* raise=true: make sure the notice is up. raise=false: only tidy - take down what should not be
+     showing, refresh one that shows an edited trip, never raise one from nothing. */
+  me.sync=function(raise){
+    if(!me.api.supported()) return Promise.resolve("unsupported");
+    var t=S?openTrip():null, st=me.state();
+    lastSig=(t?keyOf(t):"")+"|"+st;
+    if(!t||st!=="on"){
+      if(me.api.permission()!=="granted") return Promise.resolve(st);
+      return me.api.current().then(function(list){
+        (list||[]).forEach(function(n){ n.close(); });
+        setErr(""); return "cleared";
+      },function(e){
+        /* a notice we cannot take down would keep saying "trip open" - say so, and try again on the
+           next redraw instead of giving up (review, 2026-11-18) */
+        lastSig=null;
+        setErr("could not take the notice down ("+((e&&e.message)||e)+")"); return "failed";
+      });
+    }
+    var key=keyOf(t);
+    return me.api.current().then(function(list){
+      list=list||[];
+      var same=list.filter(function(n){ return n.data&&n.data.key===key; });
+      if(same.length){
+        list.forEach(function(n){ if(same.indexOf(n)<0) n.close(); });
+        if(S.noticeBlind){ S.noticeBlind=false; save(true); drawNotice(); }   /* this phone can list after all */
+        return "showing";
+      }
+      if(!raise&&!list.length) return "none";
+      /* Some iPhones (iOS 16.4 to 17) report an empty list while a notice is up, and cannot take one
+         down. On such a phone the list cannot be trusted, so the notice is raised ONCE per trip -
+         never a pile of them - and the Office page says the phone has to be swiped by hand. */
+      if(S.noticeBlind&&S.noticeKey===key) return "assumed";
+      return me.api.show("Mileage trip open",{
+        tag:TAG, requireInteraction:true, icon:"icon-192.png", data:{key:key},
+        body:t.vehicle+" from "+fmtKm(t.start_km)+" km - "+t.project+". Tap to add the end reading."
+      }).then(function(){
+        return me.api.current().then(function(after){
+          var blind=!(after||[]).some(function(n){ return n.data&&n.data.key===key; });
+          if(S.noticeKey!==key||!!S.noticeBlind!==blind){
+            S.noticeKey=key; S.noticeBlind=blind; save(true); drawNotice();
+          }
+          return "shown";
+        });
+      });
+    }).then(function(r){
+      /* only a notice that is really up clears an earlier failure; "none" proves nothing */
+      if(r==="shown"||r==="showing") setErr("");
+      return r;
+    },function(e){
+      setErr(String((e&&e.message)||e||"unknown error")); return "failed";
+    });
+  };
+  me.tidy=function(){   /* called on every redraw; does nothing unless the open trip or the setting changed */
+    var t=S?openTrip():null, sig=(t?keyOf(t):"")+"|"+me.state();
+    if(sig===lastSig) return Promise.resolve("same");
+    return me.sync(false);
+  };
+  me.turnOn=function(){   /* must run straight from a tap: phones only ask for permission on one */
+    if(S.noticeOff){ S.noticeOff=false; save(true); }
+    var go;
+    try{ go=(me.api.permission()==="default")?me.api.ask():Promise.resolve(); }catch(e){ go=Promise.reject(e); }
+    return go.then(function(){ render(); return me.sync(true); },function(e){
+      setErr("could not ask for permission ("+((e&&e.message)||e)+")"); return "failed";
+    });
+  };
+  me.turnOff=function(){
+    S.noticeOff=true; save(true); render();
+    return me.sync(false);
+  };
+  return me;
+})();
+function drawNotice(){
+  var st=NOTICE.state(), row=$("noticeRow"), ask=$("noticeAskBtn");
+  if(!row||!ask) return;
+  /* offered on the Trip open screen itself, the first time, where it makes sense */
+  ask.classList.toggle("hidden",!(st==="ask"&&S&&openTrip()));
+  var lead="Lock-screen notice while a trip is open: ", h="";
+  if(st==="on") h=lead+'<b>on</b> &middot; <button class="btn" id="noticeOffBtn" type="button">turn off</button>'+
+    ((S&&S.noticeBlind)?'<br><span id="noticeBlind">This phone can&rsquo;t take the notice down by itself. '+
+      'Swipe it away after you end a trip.</span>':'');
+  else if(st==="off") h=lead+'off &middot; <button class="btn" id="noticeOnBtn" type="button">turn on</button>';
+  else if(st==="ask") h=lead+'<button class="btn" id="noticeOnBtn" type="button">turn on</button>';
+  else if(st==="blocked") h='<span style="color:var(--bad-ink)">Lock-screen notice is blocked. Allow notifications '+
+    'for Mileage in this phone&rsquo;s settings to get one while a trip is open.</span>';
+  else if(HOSTED) h="Lock-screen notice: not available in this browser"+
+    ((IOS&&!STANDALONE)?" until the app is on the home screen.":".");
+  if(NOTICE.err) h+=(h?"<br>":"")+'<span style="color:var(--bad-ink)" id="noticeErr">Lock-screen notice failed: '+
+    esc(NOTICE.err)+'</span>';
+  row.innerHTML=h;
+  if($("noticeOnBtn")) $("noticeOnBtn").onclick=function(){ NOTICE.turnOn(); };
+  if($("noticeOffBtn")) $("noticeOffBtn").onclick=function(){ NOTICE.turnOff(); };
 }
 
 function tripKm(t){
@@ -1270,8 +1515,19 @@ function tripKm(t){
 function drawWaiting(){
   var signed=AUTH.signedIn();
   var wait=S.trips.filter(function(t){ return t.end_km!==null&&t.end_km!==undefined; });
-  $("waitBox").classList.toggle("hidden",!wait.length);
-  $("waitList").innerHTML=wait.map(function(t){
+  var opens=S.trips.filter(function(t){ return t.end_km===null||t.end_km===undefined; });
+  $("waitBox").classList.toggle("hidden",!wait.length&&!opens.length);
+  /* build 11: open trips are listed here too, so the Office page shows everything still on the phone.
+     The first is the one on the Trip page. A second can only come from blanking an end reading in
+     Edit - it gets Edit and Delete here so it is never invisible (review, 2026-11-18). */
+  $("waitList").innerHTML=opens.map(function(t,i){
+      return '<div class="row'+(i?'':'" id="openRow')+'" data-id="'+esc(t.id)+'"><div class="m">'+esc(dayName(t.date))+' &middot; '+
+        esc(t.project)+'<span class="why'+(i?' bad':'')+'">'+(i?'a second open trip &mdash; give it an end km':
+        'trip open &mdash; needs its end km')+'</span></div><span class="act">'+
+        (i?'<button type="button" data-act="edit">Edit</button><button type="button" class="danger" data-act="del">Delete</button>'
+          :'<button type="button" data-go="0">Trip page</button>')+'</span></div>';
+    }).join("")+
+    wait.map(function(t){
     var why=!HOSTED?"":(!signed?"waiting for you to sign in":(t.syncErr?"Sync failed: "+t.syncErr:
             (!navigator.onLine?"waiting for signal":"sending&hellip;")));
     return '<div class="row" data-id="'+esc(t.id)+'"><div class="m">'+esc(dayName(t.date))+' &middot; '+esc(t.project)+
@@ -1286,9 +1542,12 @@ function drawWaiting(){
       if(b.getAttribute("data-act")==="edit") editTrip(id); else delTrip(id);
     };
   });
+  Array.prototype.forEach.call($("waitList").querySelectorAll("button[data-go]"),function(b){
+    b.onclick=function(){ goPage(+b.getAttribute("data-go")); };
+  });
 }
 function drawRecent(){
-  var r=(S.recent||[]).slice(0,3);
+  var r=(S.recent||[]).slice(0,5);
   $("recentBox").classList.toggle("hidden",!r.length);
   $("recent").innerHTML=r.map(function(x){
     return '<div class="row"><div class="m"><span class="ok-ink">&#10003;</span> '+esc(dayName(x.date))+' &middot; '+
@@ -1452,7 +1711,9 @@ function render(){
   drawDate();
   drawWaiting();
   drawRecent();
+  drawNotice();
   drawSync();
+  NOTICE.tidy();     /* no open trip (or switched off) -> the lock-screen notice comes down */
 }
 function startSignIn(){
   var half=draft.proj&&($("startKm").value||$("sNotes").value);
@@ -1488,12 +1749,26 @@ function init(){
   $("startBtn").onclick=startTrip;
   $("endBtn").onclick=endTrip;
   $("endKm").oninput=drawOpenDist;
-  $("oNotes").oninput=function(){
-    var t=openTrip(); if(!t) return;
-    t.notes=$("oNotes").value; touch(t); save(); SYNC.soon();
-  };
+  /* Done on the keypad puts the keypad away, so the distance and End trip are in view */
+  $("endKm").onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); $("endKm").blur(); } };
   $("editOpenBtn").onclick=function(){ var t=openTrip(); if(t) editTrip(t.id); };
   $("binOpenBtn").onclick=function(){ var t=openTrip(); if(t) delTrip(t.id); };
+  /* build 11: the two pages, and the lock-screen notice */
+  $("pager").addEventListener("scroll",drawDots,{passive:true});
+  Array.prototype.forEach.call($("dots").querySelectorAll("button"),function(b){
+    b.onclick=function(){ goPage(+b.getAttribute("data-pg")); };
+  });
+  $("tripPill").onclick=function(){ goPage(1); };
+  $("noticeAskBtn").onclick=function(){ NOTICE.turnOn(); };
+  /* leaving the app with a trip open: make sure the notice is on the lock screen (it may have been swiped away) */
+  document.addEventListener("visibilitychange",function(){ if(document.hidden&&S&&openTrip()) NOTICE.sync(true); });
+  /* tapping the notice brings the app forward on the Trip page */
+  if("serviceWorker" in navigator&&navigator.serviceWorker.addEventListener){
+    navigator.serviceWorker.addEventListener("message",function(e){
+      if(e.data&&e.data.type==="kei-open-trip") goPage(0,true);
+    });
+  }
+  setInterval(function(){ if(S&&openTrip()) drawOpen(); },60000);   /* keeps "Open 4 h 10 min" current */
   /* build 7: no odometer photos (Rory). The sync engine still carries a photo if one exists on an older
      trip, so nothing already on a phone is lost. */
 

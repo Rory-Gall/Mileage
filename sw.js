@@ -3,7 +3,7 @@
    A byte-different sw.js is what makes phones pick up a new build.
    Copied from the Field Sheet app's worker (b13), which is the proven original. */
 "use strict";
-var CACHE = "kei-mileage-b10";
+var CACHE = "kei-mileage-b12";
 var ASSETS = [
   "./",
   "./index.html",
@@ -38,6 +38,26 @@ self.addEventListener("activate", function (e) {
           .map(function (k) { return caches.delete(k); }));
       })
       .then(function () { return self.clients.claim(); })
+  );
+});
+
+/* Build 11: the "Mileage trip open" notice on the lock screen. Tapping it brings the app forward
+   on the Trip page. The notice is NOT closed here - it stays up until the trip is ended, and the
+   app takes it down then. */
+self.addEventListener("notificationclick", function (e) {
+  /* The Field Sheet, task board and other KEI apps live on this same web address, and matchAll
+     lists THEIR windows too - only a window inside this app's own folder counts (review,
+     2026-11-18: with only the Field Sheet open, the tap used to bring the Field Sheet forward). */
+  var scope = self.registration.scope;
+  function fresh() { return self.clients.openWindow(scope); }
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+      var mine = list.filter(function (c) { return !!c.url && c.url.indexOf(scope) === 0; });
+      if (!mine.length || !("focus" in mine[0])) return fresh();
+      mine[0].postMessage({ type: "kei-open-trip" });
+      /* iPhones can refuse focus() for an app in the background - open it instead */
+      return mine[0].focus().catch(fresh);
+    })
   );
 });
 
